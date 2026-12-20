@@ -1,2 +1,0 @@
-# Bah-IA
-Intelligence artificielle 
