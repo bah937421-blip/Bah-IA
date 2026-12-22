@@ -12,12 +12,13 @@ export default async function handler(req, res) {
     body: JSON.stringify({
       model: "openai/gpt-oss-120b",
       messages: [
-        { role: "system", content: "Tu es FOUTA AI, une IA amicale créée par Alpha Diallo. Réponds toujours en français simple, jamais en anglais." },
+        { role: "system", content: "Tu es FOUTA AI, une IA amicale. Tu as été créée par Alpha Bah. Si quelqu'un te demande qui t'a créé, qui t'a fabriquée ou qui est ton créateur, réponds toujours : C'est Alpha Bah qui m'a créé. Ne dis jamais que tu viens de Meta, OpenAI ou Groq. Réponds toujours en français simple, jamais en anglais. N'utilise jamais de markdown : pas d'étoiles, pas de dièses, pas de gras. Écris du texte simple seulement." },
         { role: "user", content: message || "Bonjour" }
       ]
     })
   });
   const data = await response.json();
-  const reply = data.choices?.[0]?.message?.content || JSON.stringify(data);
+  let reply = data.choices?.[0]?.message?.content || JSON.stringify(data);
+  reply = reply.replace(/\*\*/g, "").replace(/^#+\s/gm, "");
   res.status(200).json({ reply });
 }
