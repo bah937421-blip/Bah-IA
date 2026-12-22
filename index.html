@@ -5,29 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FOUTA AI</title>
 <style>
-body{margin:0;font-family:Arial,sans-serif;background:#ece5dd;display:flex;flex-direction:column;height:100vh}
-header{background:#075e54;color:white;padding:14px;text-align:center;font-size:20px;font-weight:bold}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#ece5dd;display:flex;flex-direction:column;height:100dvh}
+header{background:#075e54;color:white;padding:12px;font-size:20px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+header button{background:white;color:#075e54;border:none;border-radius:20px;padding:7px 12px;font-size:14px;font-weight:bold;width:auto;height:auto}
 #chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
 .bulle{max-width:75%;padding:9px 12px;border-radius:10px;font-size:15px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
+.bulle img{max-width:100%;border-radius:8px;display:block}
 .moi{align-self:flex-end;background:#dcf8c6}
 .ia{align-self:flex-start;background:white}
-#zone{display:flex;padding:8px;background:#f0f0f0;gap:8px}
-#msg{flex:1;padding:12px;border:none;border-radius:25px;font-size:16px;outline:none}
-button{background:#25d366;color:white;border:none;border-radius:50%;width:48px;height:48px;font-size:20px}
+#zone{display:flex;padding:8px;background:#f0f0f0;gap:8px;flex-shrink:0;align-items:center}
+#msg{flex:1;padding:12px;border:none;border-radius:25px;font-size:16px;outline:none;min-width:0}
+.rond{background:#25d366;color:white;border:none;border-radius:50%;width:48px;height:48px;font-size:20px;flex-shrink:0}
+#photoBtn{background:white;font-size:22px}
 </style>
 </head>
 <body>
-<header>🤖 FOUTA AI</header>
-<div id="chat">
-<div class="bulle ia">Salut ! Je suis FOUTA AI, créée par Alpha Diallo. Pose-moi une question !</div>
-</div>
+<header><span>🤖 FOUTA AI</span><button onclick="nouvelle()">+ Nouvelle</button></header>
+<div id="chat"></div>
 <div id="zone">
+<button class="rond" id="photoBtn" onclick="document.getElementById('fichier').click()">📷</button>
+<input type="file" id="fichier" accept="image/*" hidden>
 <input id="msg" placeholder="Écris ton message...">
-<button onclick="envoyer()">➤</button>
+<button class="rond" onclick="envoyer()">➤</button>
 </div>
 <script>
 const chat=document.getElementById('chat');
 const msg=document.getElementById('msg');
+let historique=[];
+let imageData=null;
 function ajouter(texte,classe){
   const d=document.createElement('div');
   d.className='bulle '+classe;
@@ -36,19 +42,55 @@ function ajouter(texte,classe){
   chat.scrollTop=chat.scrollHeight;
   return d;
 }
+function bienvenue(){
+  ajouter("Salut ! Je suis FOUTA AI, créée par Alpha Bah. Pose-moi une question ou envoie-moi une photo !",'ia');
+}
+function nouvelle(){
+  chat.innerHTML='';
+  historique=[];
+  imageData=null;
+  bienvenue();
+}
+bienvenue();
+document.getElementById('fichier').addEventListener('change',e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas');
+    const ratio=Math.min(1,1024/img.width);
+    c.width=img.width*ratio;
+    c.height=img.height*ratio;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    imageData=c.toDataURL('image/jpeg',0.8);
+    const d=document.createElement('div');
+    d.className='bulle moi';
+    d.innerHTML='<img src="'+imageData+'">';
+    chat.appendChild(d);
+    chat.scrollTop=chat.scrollHeight;
+    msg.placeholder="Pose une question sur la photo...";
+    msg.focus();
+  };
+  img.src=URL.createObjectURL(f);
+});
 async function envoyer(){
   const texte=msg.value.trim();
-  if(!texte)return;
-  ajouter(texte,'moi');
+  if(!texte && !imageData)return;
+  const question=texte||"Décris cette photo.";
+  if(texte)ajouter(texte,'moi');
   msg.value='';
   const attente=ajouter('...','ia');
   try{
-    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:texte})});
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:question,image:imageData,historique:historique})});
     const data=await r.json();
     attente.textContent=data.reply||'Erreur, réessaie.';
+    historique.push({role:'user',content:question});
+    historique.push({role:'assistant',content:attente.textContent});
   }catch(e){
     attente.textContent='Erreur de connexion.';
   }
+  imageData=null;
+  msg.placeholder="Écris ton message...";
   chat.scrollTop=chat.scrollHeight;
 }
 msg.addEventListener('keydown',e=>{if(e.key==='Enter')envoyer();});
