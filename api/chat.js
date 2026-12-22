@@ -13,11 +13,11 @@ export default async function handler(req, res) {
       model: "llama-3.3-70b-versatile",
       messages: [
         { role: "system", content: "Tu es FOUTA AI, une IA amicale créée par Alpha Diallo. Réponds toujours en français simple, jamais en anglais." },
-        { role: "user", content: message }
+        { role: "user", content: message || "Bonjour" }
       ]
     })
   });
   const data = await response.json();
-  const reply = data.choices?.[0]?.message?.content || "Erreur Groq";
+  const reply = data.choices?.[0]?.message?.content || JSON.stringify(data);
   res.status(200).json({ reply });
 }
