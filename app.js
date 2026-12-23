@@ -16,7 +16,7 @@ function saveConvs(){ localStorage.setItem("fouta_convs", JSON.stringify(convs))
 
 function renderHistory(){
   historyList.innerHTML = "";
-  if(!convs.length){ historyList.innerHTML = '<div style="color:#999;font-size:14px;padding:8px 12px">Aucune conversation</div>'; return; }
+  if(!convs.length){ historyList.innerHTML = "<div style='color:#999;font-size:14px;padding:8px 12px'>Aucune conversation</div>"; return; }
   convs.forEach(c=>{
     const d=document.createElement("div"); d.className="histItem";
     const s=document.createElement("span"); s.textContent=c.title;
@@ -44,7 +44,7 @@ function loadConv(id){
 
 function newChat(){
   currentId = null;
-  chat.innerHTML = '<div class="welcome" id="welcome"><h2>Comment puis-je t\'aider ?</h2></div>';
+  chat.innerHTML = "<div class='welcome' id='welcome'><h2>Comment puis-je vous aider ?</h2></div>";
   closeSidebar();
 }
 
@@ -108,7 +108,7 @@ document.getElementById("micBtn").onclick=()=>{
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!Rec){ alert("La voix marche sur Chrome Boss"); return; }
   const rec=new Rec(); rec.lang="fr-FR";
-  input.placeholder="Je t'écoute... 🎤 parle";
+  input.placeholder="Parle maintenant 🎤";
   rec.onresult=e=>{ input.value=e.results[0][0].transcript; input.placeholder="Pose une question"; send(); };
   rec.onerror=()=>{ input.placeholder="Pose une question"; };
   rec.start();
@@ -128,4 +128,29 @@ async function send(){
     try{
       const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:demande,image:photo})});
       const data=await r.json(); wait.remove();
-      if(data.image){ addImage(data.image,"ai"); record("📸 Photo mod
+      if(data.image){ addImage(data.image,"ai"); record("📸 Photo modifiée","ai"); }
+      else addMsg(data.error||"Erreur photo, réessaie","ai");
+    }catch(e){ wait.textContent="Erreur de connexion, réessaie"; }
+    return;
+  }
+  if(!text) return;
+  addMsg(text,"me"); input.value="";
+  const wait=addMsg("●●●","ai",false);
+  try{
+    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text})});
+    const data=await r.json();
+    const reply=data.reply||data.error||"Erreur, réessaie";
+    wait.textContent=reply; record(reply,"ai");
+  }catch(e){ wait.textContent="Erreur de connexion, réessaie"; }
+  chat.scrollTop=chat.scrollHeight;
+}
+
+sendBtn.onclick=send;
+input.addEventListener("keydown",e=>{ if(e.key==="Enter") send(); });
+document.querySelectorAll(".chip").forEach(c=>{
+  c.onclick=()=>{
+    if(c.textContent.includes("photo")){ fileInput.click(); return; }
+    input.value=c.textContent; send();
+  };
+});
+renderHistory();
