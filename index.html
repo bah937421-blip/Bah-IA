@@ -6,94 +6,40 @@
 <title>FOUTA AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#ece5dd;display:flex;flex-direction:column;height:100dvh}
-header{background:#075e54;color:white;padding:12px;font-size:20px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
-header button{background:white;color:#075e54;border:none;border-radius:20px;padding:7px 12px;font-size:14px;font-weight:bold;width:auto;height:auto}
-#chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.bulle{max-width:75%;padding:9px 12px;border-radius:10px;font-size:15px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
-.bulle img{max-width:100%;border-radius:8px;display:block}
-.moi{align-self:flex-end;background:#dcf8c6}
-.ia{align-self:flex-start;background:white}
-#zone{display:flex;padding:8px;background:#f0f0f0;gap:8px;flex-shrink:0;align-items:center}
-#msg{flex:1;padding:12px;border:none;border-radius:25px;font-size:16px;outline:none;min-width:0}
-.rond{background:#25d366;color:white;border:none;border-radius:50%;width:48px;height:48px;font-size:20px;flex-shrink:0}
-#photoBtn{background:white;font-size:22px}
+body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#111;height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+.icon{border:0;background:none;font-size:26px;cursor:pointer}
+.pill{display:flex;background:#f0f0f0;border-radius:999px;padding:4px}
+.pill button{border:0;background:transparent;padding:8px 18px;border-radius:999px;font-size:16px;cursor:pointer}
+.pill .actif{background:#fff;box-shadow:0 1px 4px #0002;font-weight:bold}
+#nouveau{border:0;background:none;font-size:24px;cursor:pointer}
+#discussion{flex:1;overflow-y:auto;padding:20px 16px;max-width:800px;width:100%;margin:auto}
+.msg{margin:12px 0;line-height:1.5;white-space:pre-wrap}
+.moi{background:#f0f0f0;border-radius:20px;padding:10px 16px;margin-left:auto;width:fit-content;max-width:85%}
+.bas{padding:10px 14px 18px;max-width:800px;width:100%;margin:auto}
+.zone{display:flex;align-items:center;gap:6px;border:1px solid #e5e5e5;border-radius:999px;padding:6px 8px;box-shadow:0 2px 12px #0001}
+.zone label{font-size:30px;padding:0 8px;cursor:pointer}
+#msg{flex:1;border:0;outline:0;font-size:17px;min-width:0}
+.rond{border:0;background:none;font-size:22px;cursor:pointer;padding:8px}
+#envoyer{border:0;background:#0b57d0;color:#fff;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer;flex-shrink:0}
 </style>
 </head>
 <body>
-<header><span>🤖 FOUTA AI</span><button onclick="nouvelle()">+ Nouvelle</button></header>
-<div id="chat"></div>
-<div id="zone">
-<button class="rond" id="photoBtn" onclick="document.getElementById('fichier').click()">📷</button>
-<input type="file" id="fichier" accept="image/*" hidden>
-<input id="msg" placeholder="Écris ton message...">
-<button class="rond" onclick="envoyer()">➤</button>
+<header>
+<button class="icon">☰</button>
+<div class="pill"><button class="actif">Chat</button><button>✦ Work</button></div>
+<button id="nouveau">✎</button>
+</header>
+<div id="discussion"></div>
+<div class="bas">
+<div class="zone">
+<label for="photo">+</label>
+<input type="file" id="photo" accept="image/*" hidden>
+<input id="msg" placeholder="Demander à FOUTA AI">
+<button class="rond">🎤</button>
+<button id="envoyer">➤</button>
 </div>
-<script>
-const chat=document.getElementById('chat');
-const msg=document.getElementById('msg');
-let historique=[];
-let imageData=null;
-function ajouter(texte,classe){
-  const d=document.createElement('div');
-  d.className='bulle '+classe;
-  d.textContent=texte;
-  chat.appendChild(d);
-  chat.scrollTop=chat.scrollHeight;
-  return d;
-}
-function bienvenue(){
-  ajouter("Salut ! Je suis FOUTA AI, créée par Alpha Bah. Pose-moi une question ou envoie-moi une photo !",'ia');
-}
-function nouvelle(){
-  chat.innerHTML='';
-  historique=[];
-  imageData=null;
-  bienvenue();
-}
-bienvenue();
-document.getElementById('fichier').addEventListener('change',e=>{
-  const f=e.target.files[0];
-  if(!f)return;
-  const img=new Image();
-  img.onload=()=>{
-    const c=document.createElement('canvas');
-    const ratio=Math.min(1,1024/img.width);
-    c.width=img.width*ratio;
-    c.height=img.height*ratio;
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    imageData=c.toDataURL('image/jpeg',0.8);
-    const d=document.createElement('div');
-    d.className='bulle moi';
-    d.innerHTML='<img src="'+imageData+'">';
-    chat.appendChild(d);
-    chat.scrollTop=chat.scrollHeight;
-    msg.placeholder="Pose une question sur la photo...";
-    msg.focus();
-  };
-  img.src=URL.createObjectURL(f);
-});
-async function envoyer(){
-  const texte=msg.value.trim();
-  if(!texte && !imageData)return;
-  const question=texte||"Décris cette photo.";
-  if(texte)ajouter(texte,'moi');
-  msg.value='';
-  const attente=ajouter('...','ia');
-  try{
-    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:question,image:imageData,historique:historique})});
-    const data=await r.json();
-    attente.textContent=data.reply||'Erreur, réessaie.';
-    historique.push({role:'user',content:question});
-    historique.push({role:'assistant',content:attente.textContent});
-  }catch(e){
-    attente.textContent='Erreur de connexion.';
-  }
-  imageData=null;
-  msg.placeholder="Écris ton message...";
-  chat.scrollTop=chat.scrollHeight;
-}
-msg.addEventListener('keydown',e=>{if(e.key==='Enter')envoyer();});
-</script>
+</div>
+<script src="app.js?v=10"></script>
 </body>
 </html>
