@@ -4,11 +4,7 @@ export default async function handler(req, res) {
 
   if (image) {
     try {
-      const demande = (message || "nettoie cette photo, qualité propre").toLowerCase();
-      let force = 0.5;
-      if (demande.includes("nettoy") || demande.includes("propre") || demande.includes("qualité")) force = 0.35;
-      if (demande.includes("ensemble") || demande.includes("boubou") || demande.includes("vêtement") || demande.includes("habit")) force = 0.6;
-
+      const demande = message || "nettoie cette photo, qualité propre";
       let promptEN = demande;
       try {
         const trad = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -17,7 +13,7 @@ export default async function handler(req, res) {
           body: JSON.stringify({
             model: "openai/gpt-oss-120b",
             messages: [
-              { role: "system", content: "Translate the user photo edit request into a short English image prompt. Reply with only the prompt, nothing else." },
+              { role: "system", content: "Translate the user photo edit request into a short English editing instruction. Reply with only the instruction, nothing else." },
               { role: "user", content: demande }
             ]
           })
@@ -27,23 +23,34 @@ export default async function handler(req, res) {
         if (t) promptEN = t;
       } catch (e) {}
 
-      const cf = await fetch(`https://api.cloudflare.com/client/v4/accounts/${process.env.CF_ACCOUNT_ID}/ai/run/@cf/runwayml/stable-diffusion-v1-5-img2img`, {
+      const form = new FormData();
+      form.append("prompt", "Edit image 0: " + promptEN + ". Keep the exact same person, same face, same identity, same pose. Photorealistic, clean, sharp, high quality photo.");
+      form.append("width", "768");
+      form.append("height", "1024");
+      const buf = Buffer.from(image, "base64");
+      form.append("input_image_0", new Blob([buf], { type: "image/jpeg" }), "photo.jpg");
+
+      const cf = await fetch(`https://api.cloudflare.com/client/v4/accounts/${process.env.CF_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-2-klein-4b`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.CF_API_TOKEN}` },
-        body: JSON.stringify({
-          prompt: "same person, same face, photorealistic, high quality, clean sharp photo, " + promptEN,
-          negative_prompt: "blurry, deformed face, ugly, distorted, extra fingers",
-          image_b64: image,
-          strength: force,
-          guidance: 7.5,
-          num_steps: 20
-        })
+        headers: { Authorization: `Bearer ${process.env.CF_API_TOKEN}` },
+        body: form
       });
-      if (!cf.ok) return res.status(500).json({ error: "Cloudflare photo a refusé, réessaie" });
-      const buf = Buffer.from(await cf.arrayBuffer());
-      return res.status(200).json({ image: buf.toString("base64") });
+
+      const type = cf.headers.get("content-type") || "";
+      if (!cf.ok) {
+        const txt = await cf.text();
+        return res.status(500).json({ error: "Cloudflare " + cf.status + " : " + txt.slice(0, 200) });
+      }
+      if (type.includes("application/json")) {
+        const data = await cf.json();
+        const img = data?.result?.image;
+        if (img) return res.status(200).json({ image: img });
+        return res.status(500).json({ error: "Réponse bizarre : " + JSON.stringify(data).slice(0, 200) });
+      }
+      const out = Buffer.from(await cf.arrayBuffer());
+      return res.status(200).json({ image: out.toString("base64") });
     } catch (e) {
-      return res.status(500).json({ error: "Erreur photo, réessaie" });
+      return res.status(500).json({ error: "Erreur photo : " + e.message });
     }
   }
 
