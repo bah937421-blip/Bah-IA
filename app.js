@@ -320,3 +320,48 @@ boutonNuit.onclick = () => {
 
 // Il garde ton choix même quand tu fermes le site
 appliquerNuit(localStorage.getItem("nuit") === "oui");
+// ===== PAGE WORK ✦ =====
+const pageWork = document.createElement("div");
+pageWork.style.cssText = "position:fixed;inset:0;background:#fff;z-index:30;padding:20px;overflow-y:auto;display:none";
+document.body.appendChild(pageWork);
+
+let typeWork = "Document";
+const typesWork = [
+  ["📄 Document", "Écris un document complet et officiel sur : "],
+  ["📊 Présentation", "Fais une présentation page par page (Page 1, Page 2...) sur : "],
+  ["🌐 Site web", "Écris le code HTML complet d'un site web pour : "],
+  ["💼 Business", "Fais un plan de business complet, avec les étapes et les prix, pour : "],
+  ["🎓 École", "Fais un exposé complet pour l'école, avec introduction et conclusion, sur : "]
+];
+
+workBtn.onclick = () => {
+  workBtn.classList.add("actif");
+  chatBtn.classList.remove("actif");
+  const nuit = document.body.classList.contains("nuit");
+  pageWork.style.background = nuit ? "#212121" : "#fff";
+  pageWork.style.color = nuit ? "#ececec" : "#111";
+
+  pageWork.innerHTML =
+    "<button id='retourWork' style='border:0;background:#f0f0f0;width:44px;height:44px;border-radius:50%;font-size:20px'>←</button>" +
+    "<h2>✦ FOUTA Work</h2>" +
+    "<p>Salut " + nom + ", je travaille pour toi. Choisis :</p>" +
+    "<div id='choixWork'>" +
+    typesWork.map(t =>
+      "<button class='typeWork' data-t='" + t[0] + "' style='display:block;width:100%;text-align:left;padding:16px;margin:8px 0;border:1px solid #ddd;border-radius:16px;background:transparent;font-size:17px;color:inherit'>" + t[0] + "</button>"
+    ).join("") +
+    "</div>" +
+    "<textarea id='sujetWork' placeholder='Écris ton travail ici... Ex : un CV pour Alpha, vendeur à Thiès' style='width:100%;height:110px;padding:14px;border-radius:16px;border:1px solid #ddd;font-size:16px;margin-top:12px'></textarea>" +
+    "<button id='lancerWork' style='width:100%;padding:16px;margin-top:12px;border:0;border-radius:999px;background:#111;color:#fff;font-size:17px'>✦ Lancer le travail</button>" +
+    "<div id='resultatWork' style='margin-top:20px;white-space:pre-wrap;line-height:1.6'></div>";
+
+  pageWork.style.display = "block";
+
+  document.getElementById("retourWork").onclick = () => {
+    pageWork.style.display = "none";
+    chatBtn.click();
+  };
+
+  document.querySelectorAll(".typeWork").forEach(b => {
+    b.onclick = () => {
+      typeWork = b.dataset.t;
+      document.querySelectorAll(".typeWork").forEach(x
