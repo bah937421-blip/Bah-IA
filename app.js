@@ -7,6 +7,7 @@ const fond = document.getElementById("fond");
 const plusMenu = document.getElementById("plusMenu");
 const historiqueDiv = document.getElementById("historique");
 let historique = [];
+let nom = localStorage.getItem("nom") || "Boss";
 
 // Menu ☰
 document.getElementById("menuBtn").onclick = () => {
@@ -28,7 +29,7 @@ chatBtn.onclick = () => {
 workBtn.onclick = () => {
   workBtn.classList.add("actif");
   chatBtn.classList.remove("actif");
-  alert("✦ FOUTA Work\n\nBientôt disponible, Boss !");
+  alert("✦ FOUTA Work\n\nBientôt disponible, " + nom + " !");
   chatBtn.click();
 };
 
@@ -41,7 +42,7 @@ document.getElementById("plusBtn").onclick = () => {
     plusMenu.style.display = "none";
     if (e.target.files[0]) {
       ajouter("📎 " + e.target.files[0].name, "moi");
-      ajouter("J'ai reçu ton fichier, Boss. Bientôt je pourrai le regarder.", "ia");
+      ajouter("J'ai reçu ton fichier, " + nom + ". Bientôt je pourrai le regarder.", "ia");
     }
   };
 });
@@ -92,26 +93,21 @@ nouveau.onclick = () => {
   discussion.innerHTML = "";
 };
 
-// Micro 🎤 avec les vagues
+// Micro 🎤
 const zoneTexte = document.getElementById("zoneTexte");
 const voixBar = document.getElementById("voixBar");
 const ondes = document.getElementById("ondes");
 let reco = null;
 let animation = null;
-
 function fermerVoix() {
   voixBar.style.display = "none";
   zoneTexte.style.display = "flex";
   clearInterval(animation);
   if (reco) reco.stop();
 }
-
 document.getElementById("micro").onclick = () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    alert("Ton navigateur ne fait pas le micro. Essaie avec Chrome.");
-    return;
-  }
+  if (!SR) { alert("Ton navigateur ne fait pas le micro. Essaie avec Chrome."); return; }
   zoneTexte.style.display = "none";
   voixBar.style.display = "flex";
   animation = setInterval(() => {
@@ -120,10 +116,7 @@ document.getElementById("micro").onclick = () => {
   }, 150);
   reco = new SR();
   reco.lang = "fr-FR";
-  reco.onresult = e => {
-    msg.value = e.results[0][0].transcript;
-    fermerVoix();
-  };
+  reco.onresult = e => { msg.value = e.results[0][0].transcript; fermerVoix(); };
   reco.onerror = fermerVoix;
   reco.onend = () => {
     voixBar.style.display = "none";
@@ -134,3 +127,91 @@ document.getElementById("micro").onclick = () => {
 };
 document.getElementById("annulerVoix").onclick = () => { msg.value = ""; fermerVoix(); };
 document.getElementById("stopVoix").onclick = fermerVoix;
+
+// ===== LES 4 BOUTONS DU MENU =====
+const panneau = document.createElement("div");
+panneau.style.cssText = "position:fixed;inset:0;background:#fff;z-index:30;padding:20px;overflow-y:auto;display:none";
+document.body.appendChild(panneau);
+
+function ouvrir(titre, contenu) {
+  sidebar.classList.remove("ouvert");
+  fond.style.display = "none";
+  panneau.innerHTML = "<button id='retour' style='border:0;background:#f0f0f0;width:44px;height:44px;border-radius:50%;font-size:20px'>←</button><h2>" + titre + "</h2>" + contenu;
+  panneau.style.display = "block";
+  document.getElementById("retour").onclick = () => panneau.style.display = "none";
+}
+
+sidebar.querySelectorAll("p").forEach(p => {
+  p.onclick = () => {
+    const t = p.textContent;
+
+    if (t.includes("Images")) {
+      ouvrir("🖼️ Images",
+        "<p>Écris ce que tu veux voir :</p>" +
+        "<input id='promptImg' placeholder='Ex : un lion à Conakry' style='width:100%;padding:14px;border-radius:14px;border:1px solid #ddd;font-size:16px'>" +
+        "<button id='creerImg' style='width:100%;padding:14px;margin-top:12px;border:0;border-radius:999px;background:#111;color:#fff;font-size:16px'>Créer l'image</button>" +
+        "<div id='resultatImg' style='margin-top:16px'></div>");
+      document.getElementById("creerImg").onclick = () => {
+        const texte = document.getElementById("promptImg").value.trim();
+        if (!texte) return;
+        document.getElementById("resultatImg").innerHTML =
+          "<p>Je dessine...</p><img style='width:100%;border-radius:20px' src='https://image.pollinations.ai/prompt/" +
+          encodeURIComponent(texte) + "?width=1024&height=1024'>";
+      };
+    }
+
+    if (t.includes("Bibliothèque")) {
+      const conv = historiqueDiv.innerText || "Aucune conversation pour le moment.";
+      ouvrir("📚 Bibliothèque", "<p>" + conv + "</p>");
+    }
+
+    if (t.includes("Personnaliser")) {
+      ouvrir("⚙️ Personnaliser",
+        "<p>Ton nom :</p>" +
+        "<input id='nomInput' value='" + nom + "' style='width:100%;padding:14px;border-radius:14px;border:1px solid #ddd;font-size:16px'>" +
+        "<p>Couleur du bouton envoyer :</p>" +
+        "<button class='couleur' data-c='#0b57d0' style='width:50px;height:50px;border-radius:50%;border:0;background:#0b57d0;margin:4px'></button>" +
+        "<button class='couleur' data-c='#0a7d33' style='width:50px;height:50px;border-radius:50%;border:0;background:#0a7d33;margin:4px'></button>" +
+        "<button class='couleur' data-c='#d35400' style='width:50px;height:50px;border-radius:50%;border:0;background:#d35400;margin:4px'></button>" +
+        "<button class='couleur' data-c='#111111' style='width:50px;height:50px;border-radius:50%;border:0;background:#111;margin:4px'></button>" +
+        "<button id='sauver' style='width:100%;padding:14px;margin-top:16px;border:0;border-radius:999px;background:#111;color:#fff;font-size:16px'>Enregistrer</button>");
+      document.querySelectorAll(".couleur").forEach(b => {
+        b.onclick = () => {
+          envoyer.style.background = b.dataset.c;
+          localStorage.setItem("couleur", b.dataset.c);
+        };
+      });
+      document.getElementById("sauver").onclick = () => {
+        nom = document.getElementById("nomInput").value.trim() || "Boss";
+        localStorage.setItem("nom", nom);
+        panneau.style.display = "none";
+        ajouter("D'accord, je t'appelle " + nom + " maintenant !", "ia");
+      };
+    }
+
+    if (t.includes("Projets")) {
+      let projets = JSON.parse(localStorage.getItem("projets") || "[]");
+      ouvrir("📁 Projets",
+        "<input id='projetInput' placeholder='Nom du projet' style='width:100%;padding:14px;border-radius:14px;border:1px solid #ddd;font-size:16px'>" +
+        "<button id='ajouterProjet' style='width:100%;padding:14px;margin-top:12px;border:0;border-radius:999px;background:#111;color:#fff;font-size:16px'>+ Nouveau projet</button>" +
+        "<div id='listeProjets'>" + projets.map(x => "<p>📁 " + x + "</p>").join("") + "</div>");
+      document.getElementById("ajouterProjet").onclick = () => {
+        const v = document.getElementById("projetInput").value.trim();
+        if (!v) return;
+        projets.push(v);
+        localStorage.setItem("projets", JSON.stringify(projets));
+        document.getElementById("listeProjets").innerHTML =
+          projets.map(x => "<p>📁 " + x + "</p>").join("");
+        document.getElementById("projetInput").value = "";
+      };
+    }
+
+    if (t.includes("Plus")) {
+      alert("✦ FOUTA Plus\n\nBientôt disponible, " + nom + " !");
+    }
+  };
+});
+
+// Couleur gardée
+const couleur = localStorage.getItem("couleur");
+if (couleur) envoyer.style.background = couleur;
