@@ -5,57 +5,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FOUTA AI</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#f7f7f8;display:flex;flex-direction:column;height:100dvh}
-header{background:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #eee}
-.logo{width:44px;height:44px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
-h1{font-size:19px;letter-spacing:1px}
-.sub{font-size:12px;color:#888}
-.online{margin-left:auto;color:#16a34a;font-size:12px;font-weight:bold}
-#chat{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
-.welcome{text-align:center;margin-top:40px}
-.welcome h2{font-size:26px;margin-bottom:8px}
-.welcome p{color:#777;font-size:14px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
-.chip{background:#fff;border:1px solid #ddd;border-radius:20px;padding:9px 14px;font-size:13px;cursor:pointer}
-.msg{max-width:82%;padding:12px 15px;border-radius:18px;font-size:15px;line-height:1.45;white-space:pre-wrap}
-.me{background:#111;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
-.ai{background:#fff;align-self:flex-start;border-bottom-left-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.msg img{max-width:100%;border-radius:12px;display:block}
-#preview{display:none;padding:8px 14px;background:#fff}
-#preview img{height:64px;border-radius:10px}
-#preview button{margin-left:8px;border:none;background:#fee;color:#c00;border-radius:50%;width:28px;height:28px;cursor:pointer}
-.bar{display:flex;gap:8px;padding:12px;background:#fff;border-top:1px solid #eee;align-items:center}
-#photoBtn{width:46px;height:46px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:20px;cursor:pointer;flex-shrink:0}
-#msg{flex:1;border:1px solid #ddd;border-radius:24px;padding:13px 16px;font-size:15px;outline:none}
-#send{width:46px;height:46px;border-radius:50%;border:none;background:#111;color:#fff;font-size:18px;cursor:pointer;flex-shrink:0}
-.foot{text-align:center;font-size:11px;color:#aaa;padding:6px;background:#fff}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,Arial,sans-serif}
+body{background:#fff;display:flex;flex-direction:column;height:100dvh;color:#0d0d0d}
+header{padding:12px 16px;display:flex;align-items:center;gap:14px}
+.icon{font-size:20px;background:none;border:none;cursor:pointer;color:#0d0d0d}
+.title{font-size:17px;font-weight:600}
+.title span{color:#8e8e8e;font-size:13px}
+.right{margin-left:auto;display:flex;gap:18px;align-items:center}
+.avatar{width:32px;height:32px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold}
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:18px;max-width:760px;width:100%;margin:0 auto}
+.welcome{text-align:center;margin-top:18vh}
+.welcome h2{font-size:28px;font-weight:500;margin-bottom:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:#fff;border:1px solid #e5e5e5;border-radius:20px;padding:9px 14px;font-size:14px;cursor:pointer;color:#444}
+.msg{font-size:16px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
+.me{background:#f4f4f4;align-self:flex-end;padding:10px 16px;border-radius:22px;max-width:80%}
+.ai{align-self:flex-start;max-width:100%}
+.msg img{max-width:280px;width:100%;border-radius:16px;display:block}
+#preview{display:none;max-width:760px;width:100%;margin:0 auto;padding:6px 16px}
+#preview img{height:60px;border-radius:12px}
+#preview button{margin-left:6px;border:none;background:#f4f4f4;border-radius:50%;width:26px;height:26px;cursor:pointer;vertical-align:top}
+.barwrap{max-width:760px;width:100%;margin:0 auto;padding:8px 12px 4px}
+.bar{display:flex;gap:6px;align-items:center;border:1px solid #e5e5e5;border-radius:28px;padding:6px 6px 6px 8px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+#photoBtn{width:38px;height:38px;border-radius:50%;border:none;background:#fff;font-size:24px;cursor:pointer;flex-shrink:0;color:#0d0d0d}
+#msg{flex:1;border:none;padding:10px 4px;font-size:16px;outline:none;background:transparent;min-width:0}
+.mic{font-size:18px;background:none;border:none;cursor:pointer}
+#send{width:38px;height:38px;border-radius:50%;border:none;background:#0d0d0d;color:#fff;font-size:16px;cursor:pointer;flex-shrink:0}
+.foot{text-align:center;font-size:12px;color:#8e8e8e;padding:8px}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">🤖</div>
-<div><h1>FOUTA AI</h1><div class="sub">Assistant intelligent du Sénégal</div></div>
-<div class="online">● EN LIGNE</div>
+<button class="icon">☰</button>
+<div class="title">FOUTA AI <span>⌄</span></div>
+<div class="right">
+<button class="icon" onclick="location.reload()">✎</button>
+<div class="avatar">A</div>
+</div>
 </header>
 <div id="chat">
 <div class="welcome" id="welcome">
-<h2>Bonjour 👋</h2>
-<p>Je suis FOUTA AI. Pose-moi une question,<br>ou envoie-moi ta photo avec 📸 pour la modifier.</p>
+<h2>Comment puis-je t'aider ?</h2>
 <div class="chips">
+<button class="chip">📸 Modifier ma photo</button>
 <button class="chip">Qui t'a créé ?</button>
 <button class="chip">Explique la photosynthèse</button>
-<button class="chip">Donne-moi une idée de business</button>
+<button class="chip">Idée de business</button>
 <button class="chip">Aide-moi pour mes devoirs</button>
 </div>
 </div>
 </div>
 <div id="preview"><img id="previewImg"><button id="removePhoto">✕</button></div>
+<div class="barwrap">
 <div class="bar">
-<button id="photoBtn">📸</button>
+<button id="photoBtn">+</button>
 <input type="file" id="file" accept="image/*" hidden>
-<input id="msg" placeholder="Écris ton message...">
-<button id="send">➤</button>
+<input id="msg" placeholder="Pose une question">
+<button class="mic">🎤</button>
+<button id="send">↑</button>
+</div>
 </div>
 <div class="foot">FOUTA AI peut faire des erreurs. Créé par Alpha Diallo à Thiès.</div>
 <script src="app.js"></script>
