@@ -266,3 +266,14 @@ discussion.addEventListener("click", e => {
     voixActive = avant;
   }
 });
+// ===== DEMANDER LE NOM LA PREMIÈRE FOIS =====
+if (!localStorage.getItem("nom")) {
+  setTimeout(() => {
+    const reponse = prompt("Salut ! Moi c'est FOUTA AI ✦\nComment tu t'appelles ?");
+    if (reponse && reponse.trim()) {
+      nom = reponse.trim();
+      localStorage.setItem("nom", nom);
+      ajouter("Enchanté " + nom + " ! Comment je peux t'aider ?", "ia");
+    }
+  }, 800);
+}
