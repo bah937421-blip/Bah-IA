@@ -214,4 +214,55 @@ sidebar.querySelectorAll("p").forEach(p => {
 
 // Couleur gardée
 const couleur = localStorage.getItem("couleur");
-if (couleur) envoyer.style.background = couleur;
+if (couleur) envoyer.style.background = couleur;   
+// ===== VOIX : FOUTA AI PARLE =====
+let voixActive = localStorage.getItem("voix") === "oui";
+
+const boutonVoix = document.createElement("button");
+boutonVoix.textContent = voixActive ? "🔊" : "🔇";
+boutonVoix.style.cssText = "position:fixed;top:14px;right:64px;width:44px;height:44px;border-radius:50%;border:0;background:#f0f0f0;font-size:20px;z-index:20";
+document.body.appendChild(boutonVoix);
+
+function parler(texte) {
+  if (!voixActive) return;
+  speechSynthesis.cancel();
+  const phrase = new SpeechSynthesisUtterance(texte);
+  phrase.lang = "fr-FR";
+  phrase.rate = 1;
+  const voixFr = speechSynthesis.getVoices().find(v => v.lang.startsWith("fr"));
+  if (voixFr) phrase.voice = voixFr;
+  speechSynthesis.speak(phrase);
+}
+
+boutonVoix.onclick = () => {
+  voixActive = !voixActive;
+  localStorage.setItem("voix", voixActive ? "oui" : "non");
+  boutonVoix.textContent = voixActive ? "🔊" : "🔇";
+  if (voixActive) {
+    parler("Salut " + nom + ", maintenant je peux parler !");
+  } else {
+    speechSynthesis.cancel();
+  }
+};
+
+// Il parle tout seul quand il répond
+const dejaDit = new Set();
+new MutationObserver(() => {
+  discussion.querySelectorAll(".msg.ia").forEach(m => {
+    const texte = m.textContent.trim();
+    if (texte && texte !== "..." && !dejaDit.has(m)) {
+      dejaDit.add(m);
+      parler(texte);
+    }
+  });
+}).observe(discussion, { childList: true, subtree: true, characterData: true });
+
+// Touche un message pour le réécouter
+discussion.addEventListener("click", e => {
+  if (e.target.classList.contains("ia")) {
+    const avant = voixActive;
+    voixActive = true;
+    parler(e.target.textContent);
+    voixActive = avant;
+  }
+});
