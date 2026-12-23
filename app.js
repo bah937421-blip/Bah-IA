@@ -277,3 +277,46 @@ if (!localStorage.getItem("nom")) {
     }
   }, 800);
 }
+// ===== MODE NUIT 🌙 =====
+const styleNuit = document.createElement("style");
+styleNuit.textContent = `
+  body.nuit { background:#212121 !important; color:#ececec !important; }
+  body.nuit #sidebar { background:#171717 !important; color:#ececec !important; }
+  body.nuit #plusMenu { background:#2f2f2f !important; color:#ececec !important; }
+  body.nuit #plusMenu label { color:#ececec !important; }
+  body.nuit .msg.moi { background:#2f2f2f !important; color:#ececec !important; }
+  body.nuit .msg.ia { color:#ececec !important; }
+  body.nuit #zoneTexte { background:#2f2f2f !important; }
+  body.nuit #msg { background:transparent !important; color:#ececec !important; }
+  body.nuit #msg::placeholder { color:#9a9a9a !important; }
+  body.nuit #voixBar { background:#2f2f2f !important; color:#ececec !important; }
+  body.nuit header button, body.nuit #menuBtn, body.nuit #nouveau {
+    background:#2f2f2f !important; color:#ececec !important;
+  }
+  body.nuit #chatBtn, body.nuit #workBtn { color:#ececec !important; }
+  body.nuit #chatBtn.actif, body.nuit #workBtn.actif {
+    background:#2f2f2f !important; color:#fff !important;
+  }
+  body.nuit input { background:#2f2f2f !important; color:#ececec !important; border-color:#444 !important; }
+`;
+document.head.appendChild(styleNuit);
+
+const boutonNuit = document.createElement("button");
+boutonNuit.style.cssText = "position:fixed;top:14px;right:116px;width:44px;height:44px;border-radius:50%;border:0;background:#f0f0f0;font-size:20px;z-index:20";
+document.body.appendChild(boutonNuit);
+
+function appliquerNuit(actif) {
+  document.body.classList.toggle("nuit", actif);
+  boutonNuit.textContent = actif ? "☀️" : "🌙";
+  boutonNuit.style.background = actif ? "#2f2f2f" : "#f0f0f0";
+  panneau.style.background = actif ? "#212121" : "#fff";
+  panneau.style.color = actif ? "#ececec" : "#111";
+  localStorage.setItem("nuit", actif ? "oui" : "non");
+}
+
+boutonNuit.onclick = () => {
+  appliquerNuit(!document.body.classList.contains("nuit"));
+};
+
+// Il garde ton choix même quand tu fermes le site
+appliquerNuit(localStorage.getItem("nuit") === "oui");
