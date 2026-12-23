@@ -8,38 +8,70 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#111;height:100dvh;display:flex;flex-direction:column}
 header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
-.icon{border:0;background:none;font-size:26px;cursor:pointer}
+.icon{border:0;background:#f5f5f5;width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer}
 .pill{display:flex;background:#f0f0f0;border-radius:999px;padding:4px}
 .pill button{border:0;background:transparent;padding:8px 18px;border-radius:999px;font-size:16px;cursor:pointer}
 .pill .actif{background:#fff;box-shadow:0 1px 4px #0002;font-weight:bold}
-#nouveau{border:0;background:none;font-size:24px;cursor:pointer}
 #discussion{flex:1;overflow-y:auto;padding:20px 16px;max-width:800px;width:100%;margin:auto}
 .msg{margin:12px 0;line-height:1.5;white-space:pre-wrap}
 .moi{background:#f0f0f0;border-radius:20px;padding:10px 16px;margin-left:auto;width:fit-content;max-width:85%}
-.bas{padding:10px 14px 18px;max-width:800px;width:100%;margin:auto}
+.bas{padding:10px 14px 18px;max-width:800px;width:100%;margin:auto;position:relative}
 .zone{display:flex;align-items:center;gap:6px;border:1px solid #e5e5e5;border-radius:999px;padding:6px 8px;box-shadow:0 2px 12px #0001}
-.zone label{font-size:30px;padding:0 8px;cursor:pointer}
+#plusBtn{border:0;background:none;font-size:30px;padding:0 8px;cursor:pointer}
 #msg{flex:1;border:0;outline:0;font-size:17px;min-width:0}
 .rond{border:0;background:none;font-size:22px;cursor:pointer;padding:8px}
 #envoyer{border:0;background:#0b57d0;color:#fff;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer;flex-shrink:0}
+#sidebar{position:fixed;top:0;left:-85%;width:82%;max-width:340px;height:100%;background:#fff;z-index:20;padding:20px;transition:.3s;box-shadow:2px 0 20px #0002;overflow-y:auto}
+#sidebar.ouvert{left:0}
+#sidebar h2{margin:0 0 20px}
+#sidebar p{font-size:17px;margin:18px 0;cursor:pointer}
+#fond{position:fixed;inset:0;background:#0006;z-index:15;display:none}
+#plusMenu{position:absolute;left:14px;bottom:90px;background:#fff;border-radius:24px;box-shadow:0 4px 30px #0003;padding:10px;display:none;z-index:10}
+#plusMenu label,#plusMenu div{display:block;padding:14px 20px;font-size:17px;cursor:pointer}
+#voixBar{display:none;align-items:center;gap:12px;border:1px solid #e5e5e5;border-radius:999px;padding:10px 14px}
+#ondes{flex:1;letter-spacing:3px;overflow:hidden;white-space:nowrap}
 </style>
 </head>
 <body>
+<div id="fond"></div>
+<div id="sidebar">
+<h2>FOUTA AI</h2>
+<p>🖼️ Images</p>
+<p>📚 Bibliothèque</p>
+<p>⚙️ Personnaliser</p>
+<p>📁 Projets</p>
+<p>✦ Passer à Plus</p>
+<hr>
+<div id="historique"></div>
+</div>
 <header>
-<button class="icon">☰</button>
-<div class="pill"><button class="actif">Chat</button><button>✦ Work</button></div>
-<button id="nouveau">✎</button>
+<button class="icon" id="menuBtn">☰</button>
+<div class="pill"><button id="chatBtn" class="actif">Chat</button><button id="workBtn">✦ Work</button></div>
+<button class="icon" id="nouveau">✎</button>
 </header>
 <div id="discussion"></div>
 <div class="bas">
-<div class="zone">
-<label for="photo">+</label>
+<div id="plusMenu">
+<label for="camera">📷 Appareil photo</label>
+<label for="photo">🖼️ Photos</label>
+<label for="fichier">📎 Fichiers</label>
+<div>◎ Plugins</div>
+</div>
+<input type="file" id="camera" accept="image/*" capture="environment" hidden>
 <input type="file" id="photo" accept="image/*" hidden>
+<input type="file" id="fichier" hidden>
+<div class="zone" id="zoneTexte">
+<button id="plusBtn">+</button>
 <input id="msg" placeholder="Demander à FOUTA AI">
-<button class="rond">🎤</button>
+<button class="rond" id="micro">🎤</button>
 <button id="envoyer">➤</button>
 </div>
+<div id="voixBar">
+<button class="rond" id="annulerVoix">✕</button>
+<div id="ondes">••••••••••••••••••••</div>
+<button class="rond" id="stopVoix">■</button>
 </div>
-<script src="app.js?v=10"></script>
+</div>
+<script src="app.js?v=11"></script>
 </body>
 </html>
