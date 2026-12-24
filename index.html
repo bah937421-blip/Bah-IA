@@ -3,90 +3,364 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
 <title>FOUTA AI</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,Arial,sans-serif}
-body{background:#fff;display:flex;flex-direction:column;height:100dvh;color:#0d0d0d}
-header{padding:12px 16px;display:flex;align-items:center;gap:14px}
-.icon{font-size:20px;background:none;border:none;cursor:pointer;color:#0d0d0d}
-.title{font-size:17px;font-weight:600}
-.title span{color:#8e8e8e;font-size:13px}
-.right{margin-left:auto;display:flex;gap:18px;align-items:center}
-.avatar{width:32px;height:32px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold}
-#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9}
-#sidebar{position:fixed;top:0;left:-300px;width:280px;height:100dvh;background:#f9f9f9;z-index:10;transition:left .25s;padding:16px;display:flex;flex-direction:column}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+:root{--blue:#2563eb;--text:#171717;--muted:#777;--line:#e8e8e8;--soft:#f5f5f5}
+body{height:100dvh;background:#fff;color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;cursor:pointer}
+header{height:58px;flex-shrink:0;display:flex;align-items:center;padding:0 15px;gap:13px;background:#fff;z-index:3}
+.iconbtn{width:38px;height:38px;border:0;background:transparent;border-radius:50%;font-size:22px;display:flex;align-items:center;justify-content:center;color:#222}
+.iconbtn:active{background:#eee}
+.title{font-size:17px;font-weight:650;letter-spacing:-.3px}
+.title span{color:#888;font-size:13px}
+.right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.avatar{width:31px;height:31px;border-radius:50%;background:#171717;color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:8}
+#sidebar{position:fixed;top:0;left:-310px;width:min(290px,85vw);height:100dvh;background:#f7f7f7;z-index:10;transition:left .25s;padding:17px 13px;display:flex;flex-direction:column}
 #sidebar.open{left:0}
-#sidebar h3{font-size:18px;margin-bottom:16px}
-#newChatBtn{display:flex;align-items:center;gap:10px;padding:11px 12px;border:none;background:transparent;font-size:15px;cursor:pointer;border-radius:10px;text-align:left;width:100%}
-#newChatBtn:hover{background:#ececec}
-.histTitle{font-size:13px;color:#8e8e8e;margin:18px 4px 8px}
+.sidehead{display:flex;align-items:center;justify-content:space-between;padding:4px 5px 18px}
+.sidehead h3{font-size:19px;font-weight:700}
+.sideclose{border:0;background:transparent;font-size:23px;padding:4px 9px}
+#newChatBtn{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid var(--line);background:white;font-size:15px;border-radius:13px;text-align:left;width:100%;margin-bottom:13px}
+.navitem{display:flex;align-items:center;gap:12px;padding:12px 11px;border:0;background:transparent;border-radius:11px;text-align:left;font-size:14px;color:#292929;width:100%}
+.navitem:active,.navitem.active{background:#eaeaea}
+.navicon{width:22px;text-align:center;font-size:18px}
+.histTitle{font-size:12px;color:#888;margin:19px 8px 8px}
 #historyList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
-.histItem{display:flex;align-items:center;gap:6px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px}
-.histItem:hover{background:#ececec}
+.histItem{display:flex;align-items:center;gap:6px;padding:10px 9px;border-radius:10px;cursor:pointer;font-size:13px}
+.histItem:active{background:#e9e9e9}
 .histItem span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.histItem button{border:none;background:none;color:#999;cursor:pointer;font-size:14px}
-.sideFoot{border-top:1px solid #e5e5e5;padding-top:14px;display:flex;align-items:center;gap:10px;font-size:14px}
-#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:18px;max-width:760px;width:100%;margin:0 auto}
-.welcome{text-align:center;margin-top:18vh}
-.welcome h2{font-size:28px;font-weight:500;margin-bottom:24px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.chip{background:#fff;border:1px solid #e5e5e5;border-radius:20px;padding:9px 14px;font-size:14px;cursor:pointer;color:#444}
-.msg{font-size:16px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
-.me{background:#f4f4f4;align-self:flex-end;padding:10px 16px;border-radius:22px;max-width:80%}
-.ai{align-self:flex-start;max-width:100%}
+.histItem button{border:0;background:none;color:#999;padding:4px}
+.sideFoot{border-top:1px solid #e5e5e5;padding:13px 5px 3px;display:flex;align-items:center;gap:10px;font-size:14px}
+.sideFoot small{color:#888}
+#chat{flex:1;overflow-y:auto;padding:18px 16px 24px;display:flex;flex-direction:column;gap:18px;width:100%;max-width:800px;margin:0 auto;scroll-behavior:smooth}
+.welcome{text-align:center;margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:22px;padding:25px 0}
+.welcome h2{font-size:27px;font-weight:600;letter-spacing:-.8px}
+.welcome p{font-size:14px;color:#777}
+.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;max-width:520px}
+.chip{background:white;border:1px solid #e5e5e5;border-radius:22px;padding:10px 14px;font-size:13px;color:#444}
+.chip:active{background:#f2f2f2}
+.msg{font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.me{background:#f2f2f2;align-self:flex-end;padding:10px 15px;border-radius:21px;max-width:85%}
+.ai{align-self:flex-start;max-width:100%;width:100%}
 .msg img{max-width:280px;width:100%;border-radius:16px;display:block}
-#preview{display:none;max-width:760px;width:100%;margin:0 auto;padding:6px 16px}
-#preview img{height:60px;border-radius:12px}
-#preview button{margin-left:6px;border:none;background:#f4f4f4;border-radius:50%;width:26px;height:26px;cursor:pointer;vertical-align:top}
-.barwrap{max-width:760px;width:100%;margin:0 auto;padding:8px 12px 4px}
-.bar{display:flex;gap:6px;align-items:center;border:1px solid #e5e5e5;border-radius:28px;padding:6px 6px 6px 8px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
-#photoBtn{width:38px;height:38px;border-radius:50%;border:none;background:#fff;font-size:24px;cursor:pointer;flex-shrink:0}
-#msg{flex:1;border:none;padding:10px 4px;font-size:16px;outline:none;background:transparent;min-width:0}
-#micBtn{font-size:18px;background:none;border:none;cursor:pointer}
-#send{width:38px;height:38px;border-radius:50%;border:none;background:#0d0d0d;color:#fff;font-size:16px;cursor:pointer;flex-shrink:0}
-.foot{text-align:center;font-size:12px;color:#8e8e8e;padding:8px}
+#preview{display:none;max-width:800px;width:100%;margin:0 auto;padding:7px 16px}
+#preview img{height:65px;max-width:100px;object-fit:cover;border-radius:12px}
+#preview button{margin-left:7px;border:0;background:#eee;border-radius:50%;width:27px;height:27px}
+.barwrap{width:100%;max-width:800px;margin:0 auto;padding:7px 12px 4px;background:#fff}
+.bar{display:flex;gap:7px;align-items:center;border:1px solid #dedede;border-radius:28px;padding:6px 7px;box-shadow:0 2px 10px rgba(0,0,0,.045);min-height:56px}
+#photoBtn{width:38px;height:38px;flex-shrink:0;border:0;border-radius:50%;background:transparent;font-size:26px;color:#333}
+#msg{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:10px 3px;font-size:15px;color:#222}
+#msg::placeholder{color:#888}
+#micBtn{width:37px;height:37px;flex-shrink:0;border:0;background:transparent;border-radius:50%;font-size:19px}
+#send{width:39px;height:39px;flex-shrink:0;border:0;border-radius:50%;background:var(--blue);color:white;font-size:20px}
+.foot{text-align:center;font-size:11px;color:#999;padding:6px 8px 9px} .page{display:none;flex:1;overflow-y:auto;padding:22px 17px 30px;max-width:800px;width:100%;margin:0 auto}
+.page.active{display:block}
+.page h2{font-size:24px;margin:8px 0}
+.pageDesc{font-size:14px;color:#777;margin:8px 0 22px}
+.pageTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.backBtn{border:0;background:#f2f2f2;border-radius:50%;width:37px;height:37px;font-size:19px}
+.tabs{display:flex;gap:9px;margin:18px 0;overflow-x:auto}
+.tab{border:1px solid #e5e5e5;background:white;border-radius:20px;padding:9px 15px;font-size:13px;white-space:nowrap}
+.tab.active{background:#171717;color:white;border-color:#171717}
+.imageGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.imageCard{border:1px solid #e9e9e9;border-radius:15px;overflow:hidden;background:#fff;text-align:left}
+.imageVisual{height:115px;display:flex;align-items:center;justify-content:center;font-size:39px;background:linear-gradient(135deg,#f3f4f6,#e8edf5)}
+.imageCard strong{display:block;font-size:14px;padding:11px 12px 2px}
+.imageCard small{display:block;color:#888;font-size:11px;padding:0 12px 12px}
+.simplePanel{border:1px solid #e8e8e8;border-radius:15px;padding:17px;margin:12px 0;font-size:14px;color:#555}
+.simplePanel strong{display:block;color:#222;margin-bottom:6px}
+.sideChatBtn{border:0;background:var(--blue);color:#fff;border-radius:13px;padding:12px;font-weight:600;margin-top:13px}
+#plusMenu{display:none;position:fixed;bottom:91px;left:13px;width:205px;padding:7px;background:white;border:1px solid #e8e8e8;border-radius:15px;box-shadow:0 8px 30px rgba(0,0,0,.14);z-index:7}
+#plusMenu.open{display:block}
+.plusOption{display:flex;align-items:center;gap:11px;width:100%;padding:12px 10px;border:0;background:white;border-radius:9px;text-align:left;font-size:14px}
+.plusOption:active{background:#f1f1f1}
+#file{display:none}
+@media(min-width:650px){
+ .imageGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .imageVisual{height:145px}
+ #chat{padding-left:28px;padding-right:28px}
+}
 </style>
 </head>
 <body>
+
 <div id="overlay"></div>
+
 <aside id="sidebar">
-<h3>FOUTA AI</h3>
-<button id="newChatBtn">✎ &nbsp;Nouvelle conversation</button>
-<div class="histTitle">Historique</div>
-<div id="historyList"></div>
-<div class="sideFoot"><div class="avatar">A</div><div><b>Alpha Bah</b><br><small style="color:#8e8e8e">Labé, Guinée</small></div></div>
+ <div class="sidehead">
+  <h3>FOUTA AI</h3>
+  <button class="sideclose" id="closeSideBtn">×</button>
+ </div>
+
+ <button id="newChatBtn">✎ <span>Nouvelle conversation</span></button>
+
+ <button class="navitem active" data-page="chatPage">
+  <span class="navicon">☰</span> Chat
+ </button>
+ <button class="navitem" data-page="imagesPage">
+  <span class="navicon">▧</span> Images
+ </button>
+ <button class="navitem" data-page="libraryPage">
+  <span class="navicon">▤</span> Bibliothèque
+ </button>
+ <button class="navitem" data-page="customPage">
+  <span class="navicon">⚙</span> Personnaliser
+ </button>
+ <button class="navitem" data-page="projectsPage">
+  <span class="navicon">▣</span> Projets
+ </button>
+
+ <div class="histTitle">Conversations récentes</div>
+ <div id="historyList"></div>
+
+ <div class="sideFoot">
+  <div class="avatar">A</div>
+  <div><b>FOUTA AI</b><br><small>Assistant intelligent</small></div>
+ </div>
+ <button class="sideChatBtn" id="sideChatBtn">＋ Nouveau chat</button>
 </aside>
+
 <header>
-<button class="icon" id="menuBtn">☰</button>
-<div class="title">FOUTA AI <span>⌄</span></div>
-<div class="right">
-<button class="icon" id="newChatTop">✎</button>
-<div class="avatar">A</div>
-</div>
+ <button class="iconbtn" id="menuBtn" aria-label="Ouvrir le menu">☰</button>
+ <div class="title">FOUTA AI <span>⌄</span></div>
+ <div class="right">
+  <button class="iconbtn" id="newChatTop" aria-label="Nouvelle conversation">✎</button>
+  <div class="avatar">A</div>
+ </div>
 </header>
-<div id="chat">
-<div class="welcome" id="welcome">
-<h2>Comment puis-je t'aider ?</h2>
-<div class="chips">
-<button class="chip">📸 Modifier ma photo</button>
-<button class="chip">Qui t'a créé ?</button>
-<button class="chip">Explique la photosynthèse</button>
-<button class="chip">Idée de business</button>
-<button class="chip">Aide-moi pour mes devoirs</button>
+
+<main id="chatPage" class="page active" style="display:flex">
+ <div id="chat">
+  <div class="welcome" id="welcome">
+   <h2>Comment puis-je t'aider ?</h2>
+   <p>Pose une question ou choisis une suggestion.</p>
+   <div class="suggestions">
+    <button class="chip">🎨 Créer une image ou un sticker</button>
+    <button class="chip">✍️ Écrire ou modifier</button>
+    <button class="chip">💡 Trouver une idée de business</button>
+    <button class="chip">📚 M'aider à apprendre</button>
+   </div>
+  </div>
+ </div>
+</main>
+
+<section id="imagesPage" class="page">
+ <div class="pageTop">
+  <div>
+   <h2>Images</h2>
+   <p class="pageDesc">Explore des idées de création.</p>
+  </div>
+  <button class="backBtn" data-back="chatPage">×</button>
+ </div>
+ <div class="tabs">
+  <button class="tab active">Tendance</button>
+  <button class="tab">Modèles</button>
+ </div>
+ <div class="imageGrid">
+  <button class="imageCard" data-prompt="Crée une affiche moderne et professionnelle">
+   <div class="imageVisual">🪧</div><strong>Affiche</strong><small>Créer une affiche</small>
+  </button>
+  <button class="imageCard" data-prompt="Crée un logo moderne et professionnel">
+   <div class="imageVisual">✳️</div><strong>Logo</strong><small>Créer une identité visuelle</small>
+  </button>
+  <button class="imageCard" data-prompt="Crée une illustration artistique">
+   <div class="imageVisual">🖼️</div><strong>Illustration</strong><small>Imaginer une scène</small>
+  </button>
+  <button class="imageCard" data-prompt="Transforme le sujet en caricature amusante">
+   <div class="imageVisual">🎭</div><strong>Caricature</strong><small>Style caricature</small>
+  </button>
+  <button class="imageCard" data-prompt="Transforme le sujet en dessin au crayon, style croquis">
+   <div class="imageVisual">✏️</div><strong>Croquis</strong><small>Dessin au crayon</small>
+  </button>
+  <button class="imageCard" data-prompt="Crée un sticker original avec un fond transparent">
+   <div class="imageVisual">🌟</div><strong>Sticker</strong><small>Créer un autocollant</small>
+  </button>
+ </div>
+</section>
+
+<section id="libraryPage" class="page">
+ <div class="pageTop">
+  <div><h2>Bibliothèque</h2><p class="pageDesc">Tes créations et contenus enregistrés.</p></div>
+  <button class="backBtn" data-back="chatPage">×</button>
+ </div>
+ <div class="simplePanel">
+  <strong>📁 Ta bibliothèque</strong>
+  Les éléments enregistrés apparaîtront ici lorsqu'une fonction de sauvegarde sera disponible.
+ </div>
+</section>
+
+<section id="customPage" class="page">
+ <div class="pageTop">
+  <div><h2>Personnaliser</h2><p class="pageDesc">L'apparence de FOUTA AI.</p></div>
+  <button class="backBtn" data-back="chatPage">×</button>
+ </div>
+ <div class="simplePanel">
+  <strong>🎨 Apparence</strong>
+  Interface claire activée.
+ </div>
+ <div class="simplePanel">
+  <strong>🤖 Assistant</strong>
+  FOUTA AI utilise les paramètres actuels de son serveur.
+ </div>
+</section>
+
+<section id="projectsPage" class="page">
+ <div class="pageTop">
+  <div><h2>Projets</h2><p class="pageDesc">Espace pour organiser tes idées.</p></div>
+  <button class="backBtn" data-back="chatPage">×</button>
+ </div>
+ <div class="simplePanel">
+  <strong>＋ Tes projets</strong>
+  Cette page est une présentation visuelle. Aucun projet n'est enregistré pour le moment.
+ </div>
+</section>  <div id="preview">
+ <img id="previewImg" alt="Photo sélectionnée">
+ <button id="removePhoto" aria-label="Retirer la photo">✕</button>
 </div>
-</div>
-</div>
-<div id="preview"><img id="previewImg"><button id="removePhoto">✕</button></div>
+
 <div class="barwrap">
-<div class="bar">
-<button id="photoBtn">+</button>
-<input type="file" id="file" accept="image/*" hidden>
-<input id="msg" placeholder="Pose une question">
-<button id="micBtn">🎤</button>
-<button id="send">↑</button>
+ <div class="bar">
+  <button id="photoBtn" aria-label="Ajouter">＋</button>
+
+  <input type="file" id="file" accept="image/*" hidden>
+
+  <input id="msg" type="text" placeholder="Demander à FOUTA AI" autocomplete="off">
+
+  <button id="micBtn" aria-label="Microphone">🎤</button>
+  <button id="send" aria-label="Envoyer">↑</button>
+ </div>
 </div>
+
+<div id="plusMenu">
+ <button class="plusOption" data-pick="camera">📷 Appareil photo</button>
+ <button class="plusOption" data-pick="photos">🖼️ Photos</button>
+ <button class="plusOption" data-pick="files">📁 Fichiers (images)</button>
 </div>
+
 <div class="foot">FOUTA AI peut faire des erreurs.</div>
+
 <script src="app.js"></script>
+
+<script>
+/* NAVIGATION ENTRE LES PAGES */
+const allPages = document.querySelectorAll(".page");
+const navItems = document.querySelectorAll(".navitem");
+
+function showPage(pageId) {
+ allPages.forEach(page => {
+  page.classList.remove("active");
+  page.style.display = "none";
+ });
+
+ const target = document.getElementById(pageId);
+ if (target) {
+  target.classList.add("active");
+  target.style.display = pageId === "chatPage" ? "flex" : "block";
+ }
+
+ navItems.forEach(item => {
+  item.classList.toggle("active", item.dataset.page === pageId);
+ });
+
+ closeSidebar();
+ closePlusMenu();
+}
+
+navItems.forEach(item => {
+ item.addEventListener("click", () => {
+  showPage(item.dataset.page);
+ });
+});
+
+document.querySelectorAll("[data-back]").forEach(button => {
+ button.addEventListener("click", () => {
+  showPage(button.dataset.back);
+ });
+});
+
+/* FERMETURE DU MENU LATÉRAL */
+document.getElementById("closeSideBtn").onclick = closeSidebar;
+
+document.getElementById("sideChatBtn").onclick = () => {
+ showPage("chatPage");
+ document.getElementById("newChatBtn").click();
+};
+
+/* MENU DU BOUTON PLUS */
+const plusMenu = document.getElementById("plusMenu");
+const filePicker = document.getElementById("file");
+
+function closePlusMenu() {
+ plusMenu.classList.remove("open");
+}
+
+document.getElementById("photoBtn").onclick = event => {
+ event.stopPropagation();
+ plusMenu.classList.toggle("open");
+};
+
+document.querySelectorAll(".plusOption").forEach(button => {
+ button.addEventListener("click", () => {
+  const choice = button.dataset.pick;
+
+  filePicker.removeAttribute("capture");
+  filePicker.accept = "image/*";
+
+  if (choice === "camera") {
+   filePicker.setAttribute("capture", "environment");
+  }
+
+  closePlusMenu();
+  filePicker.click();
+ });
+});
+
+document.addEventListener("click", event => {
+ if (!plusMenu.contains(event.target) &&
+     event.target.id !== "photoBtn") {
+  closePlusMenu();
+ }
+});
+
+/* LES CARTES IMAGES PRÉPARENT UNE DEMANDE */
+document.querySelectorAll(".imageCard").forEach(card => {
+ card.addEventListener("click", () => {
+  showPage("chatPage");
+  const input = document.getElementById("msg");
+  input.value = card.dataset.prompt;
+  input.focus();
+ });
+});
+
+/* LES SUGGESTIONS DE L'ÉCRAN D'ACCUEIL */
+document.querySelectorAll(".chip").forEach(chip => {
+ chip.addEventListener("click", () => {
+  if (chip.textContent.toLowerCase().includes("image")) {
+   showPage("imagesPage");
+   return;
+  }
+
+  showPage("chatPage");
+  const input = document.getElementById("msg");
+  input.value = chip.textContent.replace(/^[^\wÀ-ÿ]+/u, "").trim();
+  input.focus();
+ });
+});
+
+/* FERMETURE DU MENU PLUS AVEC ÉCHAP */
+document.addEventListener("keydown", event => {
+ if (event.key === "Escape") {
+  closePlusMenu();
+  closeSidebar();
+ }
+});
+
+/* AFFICHAGE INITIAL */
+showPage("chatPage");
+</script>
+
 </body>
 </html>
