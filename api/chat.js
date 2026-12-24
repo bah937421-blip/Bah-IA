@@ -76,11 +76,9 @@ export default async function handler(req, res) {
   if (isMeteo) {
     try {
       const ville = message
-        .replace(/météo|meteo|température|temperature|quel temps|fait-il|aujourd'hui|demain|à|a|de|en|donne|moi|le|la|les|stp|s'il te plaît|\?/gi, " ")
-        .replace(/\s+/g, " ").trim() || "Labé";
-      const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(ville)}&count=1&language=fr`);
-      const geoData = await geo.json();
-      const lieu = geoData?.results?.[0];
+        .      const ville = message
+        .replace(/(^|\s)(météo|meteo|température|temperature|quel temps|fait-il|aujourd'hui|demain|à|de|en|donne|moi|le|la|les|stp)(\s|$|\?)/gi, " ")
+        .replace(/\?/g, " ").replace(/\s+/g, " ").trim() || "Labé";;
       if (lieu) {
         const meteo = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lieu.latitude}&longitude=${lieu.longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2`);
         const md = await meteo.json();
