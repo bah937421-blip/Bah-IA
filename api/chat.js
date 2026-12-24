@@ -249,4 +249,51 @@ export default async function handler(req, res) {
       const n = Number(m[1]);
       if (n >= 1 && n <= webResults.length) cites.add(n);
     }
-    const nu
+        const numeros = [...cites].sort((a, b) => a - b);
+    if (!numeros.length) return "";
+    return "\n\nSources :\n" + numeros.map(n => {
+      const item = webResults[n - 1];
+      return `${n}. ${item.title} (${item.published_date})\n${item.url}`;
+    }).join("\n");
+  }
+
+  const messages = [systemPrompt, ...(webContext ? [{ role: "system", content: webContext }] : []), ...conversation];
+
+  async function askCloudflare() {
+    const cf = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${process.env.CF_ACCOUNT_ID}/ai/v1/chat/completions`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.CF_API_TOKEN}` },
+        body: JSON.stringify({ model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", messages })
+      }
+    );
+    const data = await cf.json();
+    const reply = data?.choices?.[0]?.message?.content;
+    if (!cf.ok || !reply) throw new Error("Cloudflare indisponible");
+    return reply;
+  }
+
+  async function askGroq() {
+    const groq = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+      body: JSON.stringify({ model: "openai/gpt-oss-120b", messages })
+    });
+    const data = await groq.json();
+    const reply = data?.choices?.[0]?.message?.content;
+    if (!groq.ok || !reply) throw new Error("Groq indisponible");
+    return reply;
+  }
+
+  try {
+    const reply = webContext ? await askGroq() : await askCloudflare();
+    return res.status(200).json({ reply: reply + sourcesPour(reply) });
+  } catch (e) {
+    try {
+      const reply = webContext ? await askCloudflare() : await askGroq();
+      return res.status(200).json({ reply: reply + sourcesPour(reply) });
+    } catch (e2) {}
+    return res.status(500).json({ error: "Erreur serveur, réessaie" });
+  }
+}
