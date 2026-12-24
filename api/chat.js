@@ -56,7 +56,7 @@ export default async function handler(req, res) {
 
   const systemPrompt = {
     role: "system",
-    content: "Tu es FOUTA AI, un assistant intelligent. Réponds en français simple, clair et naturel. Sois utile, direct et précis. Évite le markdown, les étoiles et les titres avec #. Tiens compte des messages précédents de la conversation pour comprendre le contexte et répondre de façon cohérente. Ne prétends pas connaître des informations qui ne t'ont pas été données. Si on te demande qui t'a créé, réponds : Mon créateur s'appelle Alpha Bah. Son pays d'origine c'est la Guinée Conakry, région de Labé. Il habite dans un village qui s'appelle Diackaa."
+    content: "Tu es FOUTA AI, un assistant intelligent. Réponds en français simple, clair et naturel. Sois utile, direct et précis. Évite le markdown, les étoiles et les titres avec #. Tu as accès à l'historique de cette conversation : utilise-le pour te souvenir de ce qui a été dit ici. Ne dis jamais que tu ne conserves pas les discussions ou que tu n'as pas de mémoire. Si on te demande une autre conversation ou un autre jour, dis honnêtement que tu vois seulement cette conversation-ci, pas les autres. Ne prétends pas connaître des informations qui ne t'ont pas été données. Si on te demande qui t'a créé, réponds : Mon créateur s'appelle Alpha Bah. Son pays d'origine c'est la Guinée Conakry, région de Labé. Il habite dans un village qui s'appelle Diackaa."
   };
 
   let conversation = [];
@@ -71,10 +71,44 @@ export default async function handler(req, res) {
     conversation.push({ role: "user", content: message.slice(0, 6000) });
   }
 
+  const isMeteo = /météo|meteo|température|temperature|quel temps/i.test(message);
+
+  if (isMeteo) {
+    try {
+      const ville = message
+        .replace(/météo|meteo|température|temperature|quel temps|fait-il|aujourd'hui|demain|à|a|de|en|donne|moi|le|la|les|stp|s'il te plaît|\?/gi, " ")
+        .replace(/\s+/g, " ").trim() || "Labé";
+      const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(ville)}&count=1&language=fr`);
+      const geoData = await geo.json();
+      const lieu = geoData?.results?.[0];
+      if (lieu) {
+        const meteo = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lieu.latitude}&longitude=${lieu.longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2`);
+        const md = await meteo.json();
+        const codes = {0:"ciel dégagé",1:"plutôt dégagé",2:"partiellement nuageux",3:"couvert",45:"brouillard",48:"brouillard",51:"bruine légère",53:"bruine",55:"bruine forte",61:"pluie légère",63:"pluie",65:"pluie forte",80:"averses légères",81:"averses",82:"averses violentes",95:"orage",96:"orage avec grêle",99:"orage avec grêle"};
+        const c = md.current, d = md.daily;
+        const reply = `Météo à ${lieu.name} (${lieu.country}) maintenant : ${c.temperature_2m}°C, ${codes[c.weather_code] || "temps variable"}, humidité ${c.relative_humidity_2m}%, vent ${c.wind_speed_10m} km/h.\n\nAujourd'hui : minimum ${d.temperature_2m_min[0]}°C, maximum ${d.temperature_2m_max[0]}°C, risque de pluie ${d.precipitation_probability_max[0]}%.\nDemain : minimum ${d.temperature_2m_min[1]}°C, maximum ${d.temperature_2m_max[1]}°C, risque de pluie ${d.precipitation_probability_max[1]}%.\n\nSource : Open-Meteo`;
+        return res.status(200).json({ reply });
+      }
+    } catch (e) {}
+  }
+
   let webContext = "";
   let webResults = [];
   const searchPattern = /(^|[^\p{L}\p{N}_])(?:aujourd'hui|actualité|actualités|news|récent(?:e|s|es)?|dernier(?:e|s|es)?|prix|météo|score|match|président|ministre|cherche(?:r|s|z)?|recherche|internet)(?=$|[^\p{L}\p{N}_])|20(?:2[4-9]|3\d)/iu;
   const needsSearch = searchPattern.test(message);
+  const isSport = /score|match|football/i.test(message) && !/actualité/i.test(message);
+
+  const sitesParPays = [
+    { pays: /sénégal|senegal|dakar/i, sites: ["seneweb.com", "dakaractu.com", "lequotidien.sn", "rfi.fr", "france24.com"] },
+    { pays: /mali|bamako/i, sites: ["malijet.com", "bamada.net", "rfi.fr", "france24.com"] },
+    { pays: /côte d'ivoire|cote d'ivoire|abidjan/i, sites: ["fratmat.info", "abidjan.net", "rfi.fr", "france24.com"] },
+    { pays: /france|paris/i, sites: ["lemonde.fr", "franceinfo.fr", "lefigaro.fr", "france24.com", "bbc.com"] },
+    { pays: /cameroun|yaoundé/i, sites: ["cameroun-info.net", "journalducameroun.com", "rfi.fr", "france24.com"] },
+    { pays: /burkina|ouagadougou/i, sites: ["lefaso.net", "burkina24.com", "rfi.fr", "france24.com"] }
+  ];
+  const sitesGuinee = ["africaguinee.com", "guineenews.org", "guineematin.com", "guinee360.com", "ledjely.com", "rfi.fr", "france24.com", "jeuneafrique.com", "apanews.net"];
+  const trouve = sitesParPays.find(x => x.pays.test(message));
+  const sitesNews = trouve ? trouve.sites : sitesGuinee;
 
   function dateDansTexte(texte) {
     const iso = texte.match(/20\d\d-\d\d-\d\d/);
@@ -87,22 +121,23 @@ export default async function handler(req, res) {
 
   if (needsSearch && process.env.TAVILY_API_KEY) {
     try {
+      const searchBody = isSport ? {
+        query: message, topic: "general", time_range: "week", search_depth: "advanced", max_results: 8,
+        include_domains: ["lequipe.fr", "footmercato.net", "flashscore.fr", "sofascore.com", "rfi.fr", "france24.com"]
+      } : {
+        query: message, topic: "news", time_range: "week", search_depth: "advanced", max_results: 8,
+        include_domains: sitesNews
+      };
       const tavily = await fetch("https://api.tavily.com/search", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.TAVILY_API_KEY}` },
-        body: JSON.stringify({
-          query: message,
-          topic: "news",
-          time_range: "week",
-          search_depth: "advanced",
-          max_results: 8,
-          include_domains: ["africaguinee.com", "guineenews.org", "guineematin.com", "guinee360.com", "ledjely.com", "rfi.fr", "france24.com", "jeuneafrique.com", "apanews.net"]
-        })
+        body: JSON.stringify(searchBody)
       });
       if (tavily.ok) {
         const searchData = await tavily.json();
         const now = Date.now();
         const tenDays = 10 * 24 * 60 * 60 * 1000;
+        const demandeEquatoriale = /équatoriale|equatoriale|equatorial/i.test(message);
         webResults = (searchData?.results || []).filter(item => {
           if (!item.published_date) return false;
           const t = Date.parse(item.published_date);
@@ -111,7 +146,7 @@ export default async function handler(req, res) {
           if (!isNaN(d) && (d > now + 24 * 60 * 60 * 1000 || now - d > tenDays)) return false;
           const url = (item.url || "").toLowerCase();
           if (/\/(category|categorie|auteurs?|authors?|tag|tags|rubrique)\//.test(url)) return false;
-          if (/guinée équatoriale|guinee equatoriale|equatorial guinea/i.test(item.title || "")) return false;
+          if (!demandeEquatoriale && /guinée équatoriale|guinee equatoriale|guinee-equatoriale|equatorial guinea/i.test((item.title || "") + " " + (item.content || "") + " " + url)) return false;
           return true;
         }).slice(0, 5);
         if (webResults.length > 0) {
@@ -127,7 +162,7 @@ export default async function handler(req, res) {
     if (!webResults.length) return "";
     const cites = new Set();
     for (const m of reply.matchAll(/source\s*(\d+)/gi)) cites.add(Number(m[1]));
-    const choisis = webResults.map((item, i) => ({ item, n: i + 1 })).filter(x => cites.size === 0 || cites.has(x.n));
+    const choisis = webResults.map((item, i) => ({ item, n: i + 1 })).filter(x => cites.has(x.n));
     if (!choisis.length) return "";
     return "\n\nSources :\n" + choisis.map(x => `${x.n}. ${x.item.title || "Sans titre"} (${x.item.published_date})\n${x.item.url || ""}`).join("\n");
   }
