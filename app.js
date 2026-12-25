@@ -294,7 +294,7 @@ async function send() {
     }
     return;
   }
- MESSAGE TEXTE
+ // MESSAGE TEXTE
   if (!text) return;
 
   addMsg(text, "me");
