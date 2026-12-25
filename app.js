@@ -269,7 +269,32 @@ async function send() {
     return;
   }
 
-  // MESSAGE TEXTE
+  //   // CREATION IMAGE
+  if (/(crée|cree|dessine|génère|genere|fais|fabrique).*(image|photo|dessin|sticker|illustration)|^dessine|^image de/i.test(text)) {
+    addMsg(text, "me");
+    input.value = "";
+    const wait = addMsg("Je crée ton image... 🎨", "ai", false);
+    try {
+      const r = await fetch("/api/image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: text })
+      });
+      const data = await r.json();
+      wait.remove();
+      if (data.image) {
+        addImage(data.image.split(",")[1], "ai");
+        record("🎨 Image créée", "ai");
+      } else {
+        addMsg(data.error || "Erreur image, réessaie", "ai");
+      }
+    } catch (e) {
+      wait.remove();
+      addMsg("Erreur de connexion, réessaie", "ai");
+    }
+    return;
+  }
+ MESSAGE TEXTE
   if (!text) return;
 
   addMsg(text, "me");
