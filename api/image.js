@@ -46,8 +46,8 @@ export default async function handler(req, res) {
   const uneHeure = 60 * 60 * 1000;
 
   let historique = (demandes.get(ip) || []).filter(t => maintenant - t < uneHeure);
-  if (historique.length >= 10) {
-    return res.status(429).json({ error: "Limite atteinte : 10 images par heure. Réessaie plus tard." });
+  if (historique.length >= 5) {
+    return res.status(429).json({ error: "Limite atteinte : 5 images par heure. Réessaie plus tard." });
   }
   historique.push(maintenant);
   demandes.set(ip, historique);
