@@ -56,7 +56,7 @@ function renderHistory() {
   });
 }
 
-function record(text, who) {
+function record(text, who, image = null) {
   if (!currentId) {
     currentId = Date.now();
     convs.unshift({
