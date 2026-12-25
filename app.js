@@ -60,16 +60,18 @@ function record(text, who, image = null) {
   if (!currentId) {
     currentId = Date.now();
     convs.unshift({
-      id: currentId,
-      title: text.slice(0, 40),
+     
+            id: currentId,
+      title: text ? text.slice(0, 40) : "Photo",
       messages: []
+     
     });
   }
 
   const c = convs.find(x => x.id === currentId);
 
   if (c) {
-    c.messages.push({ text, who });
+    c.messages.push({ text, who, image  });
     saveConvs();
     renderHistory();
   }
@@ -82,7 +84,7 @@ function loadConv(id) {
   currentId = id;
   chat.innerHTML = "";
 
-  c.messages.forEach(m => addMsg(m.text, m.who, false));
+  c.messages.forEach(m => addMsg(m.text, m.who, false, m.image));
 }
 
 function newChat() {
@@ -106,18 +108,28 @@ overlay.onclick = closeSidebar;
 document.getElementById("newChatBtn").onclick = newChat;
 document.getElementById("newChatTop").onclick = newChat;
 
-function addMsg(text, who, save = true) {
+function addMsg(text, who, save = true, image = null) {
   const w = document.getElementById("welcome");
   if (w) w.remove();
 
   const d = document.createElement("div");
   d.className = "msg " + who;
-  d.textContent = text;
+    if (image) {
+    const img = document.createElement("img");
+    img.src = image;
+    img.className = "msg-img";
+    d.appendChild(img);
+  }
+  if (text) {
+    const s = document.createElement("div");
+    s.textContent = text;
+    d.appendChild(s);
+  }
 
   chat.appendChild(d);
   chat.scrollTop = chat.scrollHeight;
 
-  if (save) record(text, who);
+  if (save) record(text, who, image);
 
   return d;
 }
@@ -132,6 +144,7 @@ function addImage(base64, who) {
   const img = document.createElement("img");
   img.src = "data:image/png;base64," + base64;
   d.appendChild(img);
+record("", who, img.src);
 
   if (who === "ai") {
     const a = document.createElement("a");
